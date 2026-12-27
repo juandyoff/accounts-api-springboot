@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -28,6 +29,20 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   ProblemDetail handle(NotFoundException e) {
     return problem(HttpStatus.NOT_FOUND, "NOT_FOUND", e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(BusinessRuleException e) {
+    return problem(HttpStatus.UNPROCESSABLE_CONTENT, e.getCode(), e.getMessage());
+  }
+
+  @ExceptionHandler
+  ProblemDetail handle(PessimisticLockingFailureException e) {
+    log.warn("Gave up waiting for an account lock", e);
+    return problem(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        "ACCOUNT_BUSY",
+        "Another operation is using the account; nothing was changed, try again");
   }
 
   @ExceptionHandler
@@ -82,6 +97,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         problem(
             status, "MALFORMED_REQUEST", "The body is not valid JSON or a field has a wrong type");
     return handleExceptionInternal(e, body, headers, status, request);
+  }
+
+  /** Errors raised by the framework itself (405, 415...) get a code named after the status. */
+  @Override
+  protected ResponseEntity<Object> createResponseEntity(
+      Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+    if (body instanceof ProblemDetail problem
+        && (problem.getProperties() == null || !problem.getProperties().containsKey("code"))) {
+      HttpStatus known = HttpStatus.resolve(status.value());
+      problem.setProperty("code", known == null ? "HTTP_" + status.value() : known.name());
+    }
+    return super.createResponseEntity(body, headers, status, request);
   }
 
   private ResponseEntity<Object> validationProblem(

@@ -12,6 +12,11 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+    properties:
+      jakarta.persistence.lock.timeout: ${LOCK_TIMEOUT_MS:3000}
 
 server:
   port: ${PORT:8080}
+
+transfers:
+  max-amount: ${TRANSFER_MAX_AMOUNT:50000.00}

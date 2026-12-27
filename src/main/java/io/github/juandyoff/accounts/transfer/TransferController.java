@@ -1,0 +1,34 @@
+package io.github.juandyoff.accounts.transfer;
+
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.UUID;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/transfers")
+public class TransferController {
+
+  private final TransferService service;
+
+  public TransferController(TransferService service) {
+    this.service = service;
+  }
+
+  @PostMapping
+  public ResponseEntity<TransferResponse> execute(@Valid @RequestBody TransferRequest request) {
+    TransferResponse transfer = TransferResponse.from(service.execute(request));
+    return ResponseEntity.created(URI.create("/api/v1/transfers/" + transfer.id())).body(transfer);
+  }
+
+  @GetMapping("/{id}")
+  public TransferResponse get(@PathVariable UUID id) {
+    return TransferResponse.from(service.get(id));
+  }
+}
