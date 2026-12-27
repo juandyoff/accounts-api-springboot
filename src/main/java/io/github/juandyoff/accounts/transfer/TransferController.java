@@ -1,5 +1,6 @@
 package io.github.juandyoff.accounts.transfer;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
@@ -22,13 +23,15 @@ public class TransferController {
   }
 
   @PostMapping
-  public ResponseEntity<TransferResponse> execute(@Valid @RequestBody TransferRequest request) {
+  @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+  public ResponseEntity<TransferResponse> createTransfer(
+      @Valid @RequestBody TransferRequest request) {
     TransferResponse transfer = TransferResponse.from(service.execute(request));
     return ResponseEntity.created(URI.create("/api/v1/transfers/" + transfer.id())).body(transfer);
   }
 
   @GetMapping("/{id}")
-  public TransferResponse get(@PathVariable UUID id) {
+  public TransferResponse getTransfer(@PathVariable UUID id) {
     return TransferResponse.from(service.get(id));
   }
 }

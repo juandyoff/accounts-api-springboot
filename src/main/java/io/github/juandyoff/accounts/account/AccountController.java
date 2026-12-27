@@ -1,5 +1,6 @@
 package io.github.juandyoff.accounts.account;
 
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,18 +26,20 @@ public class AccountController {
   }
 
   @PostMapping
-  public ResponseEntity<AccountResponse> open(@Valid @RequestBody OpenAccountRequest request) {
+  @ApiResponse(responseCode = "201", description = "Created", useReturnTypeSchema = true)
+  public ResponseEntity<AccountResponse> openAccount(
+      @Valid @RequestBody OpenAccountRequest request) {
     AccountResponse account = AccountResponse.from(service.open(request));
     return ResponseEntity.created(URI.create("/api/v1/accounts/" + account.number())).body(account);
   }
 
   @GetMapping("/{number}")
-  public AccountResponse get(@PathVariable @ValidAccountNumber String number) {
+  public AccountResponse getAccount(@PathVariable @ValidAccountNumber String number) {
     return AccountResponse.from(service.get(number));
   }
 
   @GetMapping("/{number}/movements")
-  public MovementsResponse movements(
+  public MovementsResponse listMovements(
       @PathVariable @ValidAccountNumber String number,
       @RequestParam(defaultValue = "0") @PositiveOrZero int page,
       @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {

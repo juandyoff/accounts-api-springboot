@@ -1,0 +1,328 @@
+openapi: 3.1.0
+info:
+  description: Bank accounts and atomic transfers
+  title: Accounts API
+  version: v1
+servers:
+- url: /
+security:
+- basic: []
+paths:
+  /api/v1/accounts:
+    post:
+      operationId: openAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAccountRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Rejected; `code` identifies the reason
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Failed; nothing was changed
+      tags:
+      - account-controller
+  /api/v1/accounts/{number}:
+    get:
+      operationId: getAccount
+      parameters:
+      - in: path
+        name: number
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Rejected; `code` identifies the reason
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Failed; nothing was changed
+      tags:
+      - account-controller
+  /api/v1/accounts/{number}/movements:
+    get:
+      operationId: listMovements
+      parameters:
+      - in: path
+        name: number
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          minimum: 0
+      - in: query
+        name: size
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovementsResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Rejected; `code` identifies the reason
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Failed; nothing was changed
+      tags:
+      - account-controller
+  /api/v1/transfers:
+    post:
+      operationId: createTransfer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Rejected; `code` identifies the reason
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Failed; nothing was changed
+      tags:
+      - transfer-controller
+  /api/v1/transfers/{id}:
+    get:
+      operationId: getTransfer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Rejected; `code` identifies the reason
+        "5XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Failed; nothing was changed
+      tags:
+      - transfer-controller
+components:
+  schemas:
+    AccountResponse:
+      type: object
+      properties:
+        balance:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum:
+          - PEN
+          - USD
+        holderName:
+          type: string
+        number:
+          type: string
+    FieldProblem:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    Movement:
+      type: object
+      properties:
+        amount:
+          type: number
+        balanceAfter:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        transferId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - OPENING
+          - TRANSFER_OUT
+          - TRANSFER_IN
+    MovementsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movement"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalItems:
+          type: integer
+          format: int64
+    OpenAccountRequest:
+      type: object
+      properties:
+        currency:
+          type: string
+          enum:
+          - PEN
+          - USD
+        holderName:
+          type: string
+          maxLength: 80
+          minLength: 0
+        openingDeposit:
+          type: number
+          minimum: 0
+      required:
+      - currency
+      - holderName
+      - openingDeposit
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldProblem"
+        instance:
+          type: string
+        status:
+          type: integer
+          format: int32
+        title:
+          type: string
+        type:
+          type: string
+    TransferRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: 0
+        currency:
+          type: string
+          enum:
+          - PEN
+          - USD
+        description:
+          type: string
+          maxLength: 140
+          minLength: 0
+        sourceAccount:
+          type: string
+        targetAccount:
+          type: string
+      required:
+      - amount
+      - currency
+      - sourceAccount
+      - targetAccount
+    TransferResponse:
+      type: object
+      properties:
+        amount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        currency:
+          type: string
+          enum:
+          - PEN
+          - USD
+        description:
+          type: string
+        id:
+          type: string
+          format: uuid
+        sourceAccount:
+          type: string
+        targetAccount:
+          type: string
+  securitySchemes:
+    basic:
+      scheme: basic
+      type: http

@@ -22,5 +22,10 @@ spring:
 server:
   port: ${PORT:8080}
 
+springdoc:
+  default-produces-media-type: application/json
+  override-with-generic-response: false
+  writer-with-order-by-keys: true
+
 transfers:
   max-amount: ${TRANSFER_MAX_AMOUNT:50000.00}
