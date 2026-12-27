@@ -34,6 +34,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
   @ExceptionHandler
   ProblemDetail handle(BusinessRuleException e) {
+    log.atInfo().addKeyValue("code", e.getCode()).log("Request rejected");
     return problem(HttpStatus.UNPROCESSABLE_CONTENT, e.getCode(), e.getMessage());
   }
 
