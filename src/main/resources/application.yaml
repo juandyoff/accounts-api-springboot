@@ -5,6 +5,10 @@ spring:
     url: ${DB_URL:jdbc:h2:mem:accounts;DB_CLOSE_DELAY=-1}
     username: ${DB_USERNAME:sa}
     password: ${DB_PASSWORD:}
+  security:
+    user:
+      name: ${API_USERNAME:api}
+      password: ${API_PASSWORD}
   sql:
     init:
       mode: always

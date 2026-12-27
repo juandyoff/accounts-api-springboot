@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -43,6 +44,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatus.SERVICE_UNAVAILABLE,
         "ACCOUNT_BUSY",
         "Another operation is using the account; nothing was changed, try again");
+  }
+
+  @ExceptionHandler
+  ResponseEntity<ProblemDetail> handle(AuthenticationException e) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"accounts-api\"")
+        .body(problem(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Valid credentials are required"));
   }
 
   @ExceptionHandler

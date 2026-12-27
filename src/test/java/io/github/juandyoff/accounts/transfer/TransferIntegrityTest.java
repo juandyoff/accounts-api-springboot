@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doThrow;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import io.github.juandyoff.accounts.account.AccountRepository;
@@ -147,7 +148,10 @@ class TransferIntegrityTest {
             .formatted(source, target);
     try {
       return mvc.perform(
-              post("/api/v1/transfers").contentType(MediaType.APPLICATION_JSON).content(body))
+              post("/api/v1/transfers")
+                  .with(user("api"))
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content(body))
           .andReturn()
           .getResponse();
     } catch (Exception e) {
