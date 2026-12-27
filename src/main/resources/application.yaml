@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: accounts-api
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:accounts;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  sql:
+    init:
+      mode: always
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+server:
+  port: ${PORT:8080}
